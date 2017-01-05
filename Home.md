@@ -17,4 +17,40 @@ Let's think about what happens when you run a Python program.
 
 Python is an interpreted, dynamically-typed language.
 
-The front-end of the Python interpreter is akin to the front-end of any compiler.
+The front-end of the Python interpreter is akin to the front-end of any compiler. Looking deeper, we can express the function of this front end using psudo-Haskellian type signatures:
+```
+lexer :: source str -> stream of tokens
+parser :: stream of tokens -> abstract syntax tree
+semantic validation :: abstract syntax tree -> bool
+evaluation :: abstract syntax tree -> code objects
+```
+Keep in mind we're painting with broad brush strokes.
+
+Mutation testing acts on an abstract syntax tree:
+```
+mutation :: abstract syntax tree -> abstract syntax tree
+transformation :: node of type a -> node of type a
+```
+For instance, randomly landing on a function that turns a string to a bool transforms that function to another function that transforms the string to a different bool.
+
+Key limitation:
+------
+Unfortunately, we have limited information about the semantics of the program at the type level because Python is dynamically typed, so, by definition, this information is only known at run-time.
+
+Within these limits, we are therefore constrained to a limited subset of the language. We compromise by only mutating constants. This introduces bias to the approach. If we traverse a program and apply mutations to random constants, but the program has few constants, the approach doesn't tell us much. Additionally, there is no guarantee that the dependence on constants is equally spread among units under test.
+
+Result
+------
+We randomly change randomly selected constants on loop and observe the result:
+e.g.,
+```
+def a2tgq():
+    ''' the answer to life's great question '''
+    return 42
+```
+may become:
+```
+def a2tgq():
+    ''' the answer to life's great question '''
+    return 2
+```
